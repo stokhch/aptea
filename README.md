@@ -4,6 +4,8 @@ Bilingual (English / Russian) information site about **APTEA — Australian Prog
 
 Двуязычный (английский / русский) сайт о программе **APTEA — Australian Program of Training for Eurasia** и её выпускниках.
 
+**Website / Сайт:** https://stokhch.github.io/aptea/
+
 ## Structure
 
 - `index.html` — the whole site (single page, no build step)
