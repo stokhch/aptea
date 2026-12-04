@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-l="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APTEA Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm, dignified alumni yearbook — memory, gratitude, facts kept straight
+   IDEA: the commemorative fellowship yearbook a cohort takes home from Melbourne
+   PICTURE: the Melbourne skyline at dawn, full width, the city they lived in for a year
+   COLOUR and TYPE: eucalyptus-ink sidebar, Melbourne sky blue, one warm ochre-red accent; Source Serif 4 + Manrope
+   LAYOUT: compact fixed left index, long single-scroll yearbook on the right, bands per chapter */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#14201c,#e6ece9);--mut:light-dark(#566660,#9fb0aa);--line:light-dark(#dfe6e3,#24312d);--side:light-dark(#163329,#0a1311);--sky:light-dark(#1e6fb5,#6fb2ea);--acc:light-dark(#c4472f,#ef7f63);--tint:light-dark(#eef5fb,#13202a);--card:light-dark(#f6f8f7,#141e1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:650;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:14px}h3{font-size:20px;line-height:1.25}
+a{color:var(--sky)}p{max-width:68ch}.mut{color:var(--mut)}.small{font-size:13.5px}
+html[data-l=ru] .e{display:none!important}html[data-l=en] .r{display:none!important}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+.band{padding:clamp(28px,4vw,60px) clamp(18px,4vw,56px);border-top:1px solid var(--line)}
+.wrap{max-width:1080px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#e9f1ed;position:sticky;top:0;height:100vh;overflow:auto;padding:22px 16px 18px;display:flex;flex-direction:column;gap:14px}
+.brand{font-family:"Source Serif 4",Georgia,serif;font-size:30px;font-weight:650;letter-spacing:.02em;line-height:1}
+.brand small{display:block;font:600 12px/1.35 Manrope,sans-serif;letter-spacing:0;color:#b9cdc5;margin-top:6px}
+.lang{display:flex;border:1px solid #3d5a4f;border-radius:8px;overflow:hidden}
+.lang button{flex:1;min-height:36px;background:none;border:0;color:#cfe0d9;font:700 13px Manrope,sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{background:#e9f1ed;color:#163329}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.nav a{display:flex;gap:9px;align-items:baseline;color:#d8e6e0;text-decoration:none;font-size:13.5px;line-height:1.3;padding:7px 9px;border-radius:7px}
+.nav a:hover{background:#21443a}.nav a.on{background:#e9f1ed;color:#163329;font-weight:700}
+.nav i{font-style:normal;font-size:11px;opacity:.65;width:14px;flex:none}
+.nav .sub{margin-top:8px;border-top:1px solid #2f4d43;padding-top:8px}
+.side .foot{margin-top:auto;font-size:12px;color:#9db5ab;line-height:1.4}
+.menu{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;height:auto;z-index:5;padding:10px 14px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px}
+.brand{font-size:22px}.brand small{display:none}.lang{margin-left:auto}.lang button{padding:0 12px}
+.menu{display:block;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #3d5a4f;background:none;color:#e9f1ed;font:700 13px Manrope,sans-serif}
+.nav{display:none;width:100%;max-height:70vh;overflow:auto}.side.open .nav{display:flex}.side .foot{display:none}}
+</style>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand">APTEA<small class="e">Australian Program of Training for Eurasia</small><small class="r">Австралийская программа подготовки для Евразии</small></div>
+  <div class="lang" role="group" aria-label="Language">
+    <button id="bEN" aria-pressed="true">EN</button><button id="bRU" aria-pressed="false">RU</button>
+  </div>
+  <button class="menu" id="menu" aria-expanded="false"><span class="e">Sections</span><span class="r">Разделы</span></button>
+  <ul class="nav" id="nav">
+    <li><a href="#about"><i>●</i><span class="e">About the program</span><span class="r">О программе</span></a></li>
+    <li><a href="#countries"><i>●</i><span class="e">Countries of the Fellows</span><span class="r">Страны участников</span></a></li>
+    <li><a href="#institutions"><i>●</i><span class="e">Australian institutions</span><span class="r">Учреждения в Австралии</span></a></li>
+    <li><a href="#curriculum"><i>●</i><span class="e">Study program</span><span class="r">Программа обучения</span></a></li>
+    <li><a href="#people"><i>●</i><span class="e">Key people</span><span class="r">Основные личности</span></a></li>
+    <li><a href="#alumni"><i>●</i><span class="e">Alumni &amp; Congresses</span><span class="r">Alumni и Конгрессы</span></a></li>
+    <li><a href="#photos"><i>●</i><span class="e">Photographs</span><span class="r">Фотографии</span></a></li>
+    <li class="sub"><a href="#stories"><i>○</i><span class="e">Stories &amp; recollections</span><span class="r">Истории и воспоминания</span></a></li>
+    <li><a href="#connect"><i>○</i><span class="e">Groups &amp; contacts</span><span class="r">Группы и контакты</span></a></li>
+    <li><a href="#sources"><i>○</i><span class="e">Research &amp; sources</span><span class="r">Исследования и источники</span></a></li>
+  </ul>
+  <div class="foot"><span class="e">Hawthorn · Melbourne · 1991–1997</span><span class="r">Хоторн · Мельбурн · 1991–1997</span></div>
+</aside>
+<main>
+
+<style>
+.hero{position:relative;min-height:min(78vh,640px);display:flex;align-items:flex-end;background:#2b6fb0 url(melbourne.jpg) center 62%/cover no-repeat;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,30,24,0) 30%,rgba(10,30,24,.78) 100%)}
+.hero .in{position:relative;padding:clamp(22px,4vw,52px) clamp(18px,4vw,56px);max-width:900px}
+.hero h1{font-size:clamp(40px,6.4vw,76px);line-height:1}
+.hero .sub{font:600 clamp(16px,2vw,21px)/1.35 Manrope,sans-serif;margin:12px 0 0;max-width:46ch;color:#eef5f1}
+.hero .cap{position:absolute;top:14px;right:16px;font-size:12px;background:rgba(0,0,0,.35);padding:4px 9px;border-radius:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-bottom:1px solid var(--line)}
+.stats div{padding:18px clamp(18px,3vw,30px);border-right:1px solid var(--line)}
+.stats b{display:block;font:650 clamp(28px,3.2vw,38px)/1 "Source Serif 4",Georgia,serif;color:var(--sky)}
+.stats span{font-size:13.5px;color:var(--mut)}
+</style>
+<header class="hero" id="top">
+  <span class="cap e">Melbourne, Victoria</span><span class="cap r">Мельбурн, штат Виктория</span>
+  <div class="in">
+    <h1>APTEA Program</h1>
+    <p class="sub e">Australian Program of Training for Eurasia — a year in Melbourne that shaped a generation of managers from Central-Eastern Europe and Eurasia.</p>
+    <p class="sub r">Австралийская программа подготовки для Евразии — год в Мельбурне, который сформировал поколение менеджеров Центрально-Восточной Европы и Евразии.</p>
+  </div>
+</header>
+<div class="stats">
+  <div><b>1990</b><span class="e">established by the Australian Government</span><span class="r">учреждена правительством Австралии</span></div>
+  <div><b>424</b><span class="e">Fellows in 22 intake groups, 1991–1997</span><span class="r">стипендиата в 22 группах, 1991–1997</span></div>
+  <div><b>≈23</b><span class="e">countries in a single year (1995)</span><span class="r">страны за один только 1995 год</span></div>
+  <div><b>1994</b><span class="e">first APTEA Alumni Congress, Budapest</span><span class="r">первый Конгресс выпускников, Будапешт</span></div>
+</div>
+
+<style>
+.tl{list-style:none;margin:22px 0 0;padding:0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 16px 22px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--sky)}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-right:8px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.note{background:var(--tint);border-radius:10px;padding:14px 16px;font-size:14.5px}
+</style>
+<section class="band" id="about"><div class="wrap">
+  <h2><span class="e">About the program</span><span class="r">О программе</span></h2>
+  <div class="two">
+    <div>
+      <p class="e">After the fall of the Berlin Wall, the Australian Government created a fellowship to help the countries of Central-Eastern Europe, and later Eurasia, move to a market economy. Its method was simple and ambitious: bring promising young professionals from the public and private sectors to Melbourne for a year, give them graduate-level business education, and place them inside Australian companies.</p>
+      <p class="r">После падения Берлинской стены правительство Австралии учредило стипендиальную программу, чтобы помочь странам Центрально-Восточной Европы, а затем и Евразии, перейти к рыночной экономике. Метод был простым и амбициозным: привезти в Мельбурн на год перспективных молодых специалистов из государственного и частного секторов, дать им бизнес-образование уровня магистратуры и отправить на стажировку в австралийские компании.</p>
+      <p class="e">The program began in 1990 as <strong>APTEE</strong> — the Australian Program of Training for Eastern Europe. In 1994 its geography was widened to the former Soviet Union and Central Asia, and it was renamed <strong>APTEA</strong>. It was funded through the Australian International Development Assistance Bureau (AIDAB) and delivered by a Melbourne consortium led by Swinburne.</p>
+      <p class="r">Программа стартовала в 1990 году как <strong>APTEE</strong> — Australian Program of Training for Eastern Europe. В 1994 году её география расширилась на бывший СССР и Центральную Азию, и она получила название <strong>APTEA</strong>. Финансирование шло через Австралийское бюро содействия международному развитию (AIDAB), а реализовывал программу мельбурнский консорциум во главе со Swinburne.</p>
+      <p class="e">Fellows left their jobs — and often young families — for twelve months. They returned home with a Swinburne qualification, Australian work experience, and friendships that have outlasted the program by three decades.</p>
+      <p class="r">Стипендиаты оставляли работу — а часто и молодые семьи — на двенадцать месяцев. Домой они возвращались с квалификацией Swinburne, опытом работы в Австралии и дружбой, которая пережила саму программу на три десятилетия.</p>
+      <p class="note e">Search tip: other organisations also use the letters APTEA. Add “Australian Program of Training for Eurasia” when searching.</p>
+      <p class="note r">Совет для поиска: аббревиатуру APTEA используют и другие организации. Добавляйте в запрос «Australian Program of Training for Eurasia».</p>
+    </div>
+    <ol class="tl">
+      <li><b>1989</b><span class="e">Berlin Wall falls — the catalyst for the fellowship.</span><span class="r">Падение Берлинской стены — толчок к созданию программы.</span></li>
+      <li><b>1990</b><span class="e">Australian Government establishes APTEE.</span><span class="r">Правительство Австралии учреждает APTEE.</span></li>
+      <li><b>1991</b><span class="e">First Fellows arrive; three-year AIDAB contract with the Swinburne consortium.</span><span class="r">Первые стипендиаты; трёхлетний контракт AIDAB с консорциумом Swinburne.</span></li>
+      <li><b>1992</b><span class="e">Swinburne becomes a university; 65 Fellows enrolled that year.</span><span class="r">Swinburne получает статус университета; в этом году — 65 стипендиатов.</span></li>
+      <li><b>1994</b><span class="e">Expanded to Eurasia and renamed APTEA; first alumni Congress.</span><span class="r">Расширение на Евразию, новое имя APTEA; первый Конгресс выпускников.</span></li>
+      <li><b>1995</b><span class="e">Consortium wins contract renewal; 83 Fellows from ≈23 countries, all graduate.</span><span class="r">Консорциум снова выигрывает контракт; 83 стипендиата из ≈23 стран, все выпустились.</span></li>
+      <li><b>1997</b><span class="e">The training program concludes.</span><span class="r">Программа обучения завершается.</span></li>
+      <li><b>2016</b><span class="e">25 years of APTEA celebrated at the Budapest Congress.</span><span class="r">25 лет APTEA отмечают на Конгрессе в Будапеште.</span></li>
+    </ol>
+  </div>
+</div></section>
+
+<style>
+.bars{margin:18px 0 8px;display:grid;gap:9px;max-width:620px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:14.5px}
+.bar .t{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bar .t i{display:block;height:100%;background:var(--sky);border-radius:7px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:18px}
+.cc{background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+.cc h3{font-size:17px}.cc p{margin:3px 0 0;font-size:13.5px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:20px;margin-top:6px}
+.k1{background:light-dark(#dcebf8,#17324a);color:light-dark(#11507f,#9ccdf3)}.k2{background:light-dark(#e6f0ea,#1a2e26);color:light-dark(#22553f,#9fd4ba)}.k3{background:light-dark(#fbe7e2,#3a1f19);color:light-dark(#8f2f1d,#f4ab98)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;margin-top:10px}
+</style>
+<section class="band" id="countries"><div class="wrap">
+  <h2><span class="e">Countries whose students studied in the program</span><span class="r">Страны, студенты из которых учились в программе</span></h2>
+  <p class="e">Full cohort rosters are kept in Swinburne's archives, not in public databases. What is documented: 424 Fellows over 1991–1997, and in 1995 alone 83 Fellows from about 23 countries of Central Europe and the Commonwealth of Independent States. Verified counts exist for the four Visegrád countries — 137 Fellows together:</p>
+  <p class="r">Полные списки групп хранятся в архивах Swinburne, а не в открытых базах. Документально известно: 424 стипендиата за 1991–1997 годы, а только в 1995 году — 83 стипендиата примерно из 23 стран Центральной Европы и СНГ. Проверенные цифры есть по четырём странам Вишеградской группы — вместе 137 человек:</p>
+  <div class="bars" id="bars"></div>
+  <p class="small mut e">Source: Á. Perényi (Swinburne), study of the APTEA alumni database, 2015.</p>
+  <p class="small mut r">Источник: Á. Perényi (Swinburne), исследование базы выпускников APTEA, 2015.</p>
+  <div class="legend">
+    <span><span class="tag k1">A</span> <span class="e">verified number of Fellows</span><span class="r">проверенное число стипендиатов</span></span>
+    <span><span class="tag k2">B</span> <span class="e">participation documented</span><span class="r">участие задокументировано</span></span>
+    <span><span class="tag k3">C</span> <span class="e">alumni hosted an APTEA Congress</span><span class="r">выпускники принимали Конгресс APTEA</span></span>
+  </div>
+  <div class="cgrid" id="cgrid"></div>
+</div></section>
+
+<style>
+.inst{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
+.ic{border-top:4px solid var(--sky);background:var(--card);padding:16px 18px;border-radius:0 0 10px 10px}
+.ic.lead{border-color:var(--acc)}
+.ic p{margin:8px 0 0;font-size:14.5px}.ic .role{font-size:12.5px;font-weight:700;color:var(--mut);margin-top:4px}
+</style>
+<section class="band" id="institutions"><div class="wrap">
+  <h2><span class="e">Australian institutions in the program</span><span class="r">Учреждения в Австралии, участвовавшие в программе</span></h2>
+  <p class="e">APTEA was run by a three-member Melbourne consortium. In January 1995 it won renewal of the management contract against Australia's largest universities.</p>
+  <p class="r">APTEA вёл мельбурнский консорциум из трёх организаций. В январе 1995 года он снова выиграл контракт на управление программой, обойдя крупнейшие университеты Австралии.</p>
+  <div class="inst" id="inst"></div>
+</div></section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:22px 0 6px;counter-reset:s}
+.flow div{position:relative;padding:14px 12px 14px;background:var(--tint);font-size:14px;line-height:1.35;border-right:2px solid var(--bg)}
+.flow div:first-child{border-radius:10px 0 0 10px}.flow div:last-child{border-radius:0 10px 10px 0;border:0}
+.flow strong{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:16.5px;margin-bottom:4px;color:var(--sky)}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.flow div{border-radius:10px!important;border:0}}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.unit{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.unit p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+</style>
+<section class="band" id="curriculum"><div class="wrap">
+  <h2><span class="e">Study program</span><span class="r">Программа обучения</span></h2>
+  <p class="e">Each Fellow completed Swinburne's <strong>Graduate Certificate of Business Administration</strong> — four postgraduate units, roughly the first quarter of an MBA — on the Hawthorn campus, paired with a supervised placement in an Australian company or agency. The whole stay lasted about twelve months.</p>
+  <p class="r">Каждый стипендиат проходил в Swinburne курс <strong>Graduate Certificate of Business Administration</strong> — четыре модуля магистерского уровня, примерно первая четверть MBA — в кампусе Хоторн, вместе со стажировкой под руководством в австралийской компании или ведомстве. Всё пребывание длилось около двенадцати месяцев.</p>
+  <div class="flow" id="flow"></div>
+  <h3 style="margin-top:26px"><span class="e">Core areas of study</span><span class="r">Основные направления</span></h3>
+  <div class="units" id="units"></div>
+  <p class="small mut e" style="margin-top:14px">The 1990s unit handbooks sit in Swinburne's archives; the areas above follow the program file and published summaries. Swinburne still offers the Graduate Certificate of Business Administration as an entry pathway into its MBA.</p>
+  <p class="small mut r" style="margin-top:14px">Учебные планы 1990-х хранятся в архивах Swinburne; направления выше приведены по файлу о программе и опубликованным описаниям. Swinburne и сегодня предлагает Graduate Certificate of Business Administration как первую ступень своей MBA.</p>
+</div></section>
+
+<style>
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:18px}
+.pc{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px}
+.mono{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--side);color:#e9f1ed;font:650 19px "Source Serif 4",Georgia,serif}
+.pc .yrs{font-size:13px;color:var(--mut);font-weight:600}.pc p{margin:6px 0 0;font-size:14.5px}
+</style>
+<section class="band" id="people"><div class="wrap">
+  <h2><span class="e">Key people of the program</span><span class="r">Основные личности программы</span></h2>
+  <div class="ppl" id="ppl"></div>
+</div></section>
+
+<style>
+.cong{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:18px}
+.cg{padding:14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.cg b{display:block;font:650 26px/1 "Source Serif 4",Georgia,serif;color:var(--acc)}
+.cg span{display:block;font-weight:700;margin-top:6px}.cg small{color:var(--mut);font-size:13px;display:block;line-height:1.35;margin-top:2px}
+.cg.hi{background:var(--side);color:#e9f1ed;border-color:var(--side)}.cg.hi small{color:#b9cdc5}.cg.hi b{color:#ffb39f}
+</style>
+<section class="band" id="alumni"><div class="wrap">
+  <h2><span class="e">APTEA Alumni &amp; Congresses</span><span class="r">APTEA Alumni и Конгрессы APTEA</span></h2>
+  <div class="two">
+    <div>
+      <p class="e">Back home, the graduates formed the <strong>APTEA Alumni Chapter</strong> to stay in touch, ease the return to life at home, and share what Swinburne had done for their work. It was planned for three years. Instead it became a biennial <strong>APTEA Congress</strong>, held in a different country each time, gathering alumni now living across Europe, Australia, New Zealand, the USA and Canada.</p>
+      <p class="r">Вернувшись домой, выпускники создали <strong>APTEA Alumni Chapter</strong> — чтобы не терять связь, легче вернуться к жизни дома и делиться тем, что дал им Swinburne. Его планировали на три года. Вместо этого он превратился в <strong>Конгресс APTEA</strong>, который проходит раз в два года каждый раз в новой стране и собирает выпускников, живущих сегодня в Европе, Австралии, Новой Зеландии, США и Канаде.</p>
+      <p class="e">The idea came from Hungarian Fellows of the very first group in 1994; Czech Fellows followed with the second Congress in Kutná Hora in 1996. Polish alumni even founded a non-profit, <em>Bumerang Polska</em>, to organise their Congress — and kept it going afterwards to bring Australia closer to Poland.</p>
+      <p class="r">Идея принадлежала венгерским стипендиатам самой первой группы в 1994 году; чешские выпускники продолжили традицию вторым Конгрессом в Кутна-Горе в 1996-м. Польские выпускники даже учредили некоммерческую организацию <em>Bumerang Polska</em>, чтобы провести свой Конгресс, — и сохранили её, чтобы приближать Австралию к Польше.</p>
+    </div>
+    <div class="note">
+      <p class="e" style="margin:0"><strong>Keep in touch.</strong> Swinburne directs APTEA graduates to its LinkedIn group and asks alumni to keep their contact details current to receive Congress invitations. Links are in “Groups &amp; contacts”.</p>
+      <p class="r" style="margin:0"><strong>Оставайтесь на связи.</strong> Swinburne приглашает выпускников APTEA в свою группу в LinkedIn и просит обновлять контактные данные, чтобы получать приглашения на Конгрессы. Ссылки — в разделе «Группы и контакты».</p>
+    </div>
+  </div>
+  <h3 style="margin-top:24px"><span class="e">Documented Congresses</span><span class="r">Задокументированные Конгрессы</span></h3>
+  <div class="cong" id="cong"></div>
+  <p class="small mut e" style="margin-top:12px">Compiled from Swinburne and Bumerang Polska. Some years are missing from public records; if you attended a Congress not listed here, please tell us.</p>
+  <p class="small mut r" style="margin-top:12px">Составлено по данным Swinburne и Bumerang Polska. Некоторых лет в открытых источниках нет; если вы были на Конгрессе, которого здесь нет, — сообщите нам.</p>
+</div></section>
+
+<style>
+.feat{margin:16px 0 0;border-radius:12px;overflow:hidden;background:var(--card)}
+.feat img{display:block;width:100%;height:auto}
+.feat figcaption{padding:10px 14px;font-size:13.5px;color:var(--mut)}
+.albums{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 10px;margin-top:16px}
+.al{flex:0 0 min(280px,78%);scroll-snap-align:start;border-radius:12px;overflow:hidden;border:1px solid var(--line);text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
+.al .cv{height:120px;display:grid;place-items:end start;padding:12px;color:#fff;font:650 24px/1 "Source Serif 4",Georgia,serif}
+.al .tx{padding:10px 14px 14px;font-size:14px}.al .tx b{display:block;color:var(--sky)}
+.navb{display:flex;gap:8px;margin-top:4px}.navb button{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+</style>
+<section class="band" id="photos"><div class="wrap">
+  <h2><span class="e">Photographs of the participants</span><span class="r">Фотографии участников программы</span></h2>
+  <p class="e">Melbourne — where every APTEA Fellow spent a year of study and work. Congress and cohort photographs are published by Swinburne and by alumni groups; open the albums below to see them at their source.</p>
+  <p class="r">Мельбурн — город, где каждый стипендиат APTEA провёл год учёбы и работы. Фотографии Конгрессов и групп публикуют Swinburne и сообщества выпускников; откройте альбомы ниже, чтобы посмотреть их в источнике.</p>
+  <figure class="feat">
+    <img src="melbourne.jpg" alt="Panorama of central Melbourne with the Arts Centre spire and Kings Domain parkland" loading="lazy" width="2000" height="781">
+    <figcaption><span class="e">Melbourne's city centre above the Kings Domain parklands and the Arts Centre spire.</span><span class="r">Центр Мельбурна над парками Kings Domain и шпилем Arts Centre.</span></figcaption>
+  </figure>
+  <div class="albums" id="albums" tabindex="0" aria-label="Photo albums"></div>
+  <div class="navb"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+  <p class="note e" style="margin-top:16px">Have photographs from Melbourne, your placement, graduation or a Congress? Alumni can send them to the Swinburne alumni office (alumni@swinburne.edu.au) or share them in the APTEA LinkedIn group, so this gallery can grow.</p>
+  <p class="note r" style="margin-top:16px">Есть фотографии из Мельбурна, со стажировки, выпуска или Конгресса? Их можно отправить в офис выпускников Swinburne (alumni@swinburne.edu.au) или опубликовать в группе APTEA в LinkedIn — так галерея будет расти.</p>
+</div></section>
+
+<style>
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+.q{padding:18px;border-radius:12px;background:var(--tint)}
+.q p{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:17.5px;line-height:1.45}
+.q small{display:block;margin-top:10px;color:var(--mut);font-size:13px}
+</style>
+<section class="band" id="stories"><div class="wrap">
+  <h2><span class="e">Stories &amp; recollections</span><span class="r">Истории и воспоминания</span></h2>
+  <p class="e">Retold from published accounts — Swinburne's alumni stories, annual reports and the press of the time.</p>
+  <p class="r">Пересказано по опубликованным материалам — историям выпускников Swinburne, годовым отчётам и прессе того времени.</p>
+  <div class="qs" id="qs"></div>
+</div></section>
+
+<style>
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:16px}
+.lk{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.lk:hover{border-color:var(--sky)}.lk b{color:var(--sky);display:block}.lk span{font-size:14px;color:var(--mut)}
+</style>
+<section class="band" id="connect"><div class="wrap">
+  <h2><span class="e">Groups, networks &amp; contacts</span><span class="r">Группы, сообщества и контакты</span></h2>
+  <p class="e">The alumni community meets mainly through LinkedIn, Swinburne's alumni office and the Congress itself. We found no public forum or open chat for APTEA; closed newsletters and private groups are run by alumni.</p>
+  <p class="r">Сообщество выпускников общается в основном через LinkedIn, офис выпускников Swinburne и сами Конгрессы. Открытого форума или публичного чата APTEA мы не нашли: рассылки и закрытые группы ведут сами выпускники.</p>
+  <div class="links" id="links"></div>
+</div></section>
+
+<style>
+.src{columns:2 320px;column-gap:28px;margin-top:14px;padding-left:18px;font-size:14px}
+.src li{break-inside:avoid;margin-bottom:8px}
+footer{background:var(--side);color:#cfe0d9;padding:26px clamp(18px,4vw,56px);font-size:13.5px}
+</style>
+<section class="band" id="sources"><div class="wrap">
+  <h2><span class="e">Research &amp; sources</span><span class="r">Исследования и источники</span></h2>
+  <p class="e">Murray C. Frazer's chapter “APTEA: The Australian Program of Training for EurAsia” (Palgrave Macmillan, 1999) is the classic account. Áron Perényi's 2015 paper uses the APTEA alumni database to show how a self-sustaining network of Fellows helped bridge Australia and Central Europe — its lasting value lies more in trust and personal networks than in trade volumes.</p>
+  <p class="r">Классическое описание программы — глава Мюррея Фрейзера «APTEA: The Australian Program of Training for EurAsia» (Palgrave Macmillan, 1999). Статья Арона Перени 2015 года на основе базы выпускников APTEA показывает, как самоподдерживающаяся сеть стипендиатов помогла сблизить Австралию и Центральную Европу: её главное наследие — доверие и личные связи, а не объёмы торговли.</p>
+  <ol class="src" id="src"></ol>
+</div></section>
+<footer>
+  <span class="e">APTEA Program — an alumni information site. Not an official Swinburne University or Australian Government website.</span>
+  <span class="r">APTEA Program — информационный сайт о программе и её выпускниках. Не является официальным сайтом Swinburne University или правительства Австралии.</span>
+</footer>
+</main>
+</div>
+
+<script>
+{
+const T=(e,r)=>`<span class="e">${e}</span><span class="r">${r}</span>`;
+const v4=[["Poland","Польша",48],["Hungary","Венгрия",42],["Czech Republic","Чехия",27],["Slovakia","Словакия",20]];
+document.getElementById('bars').innerHTML=v4.map(c=>`<div class="bar"><span>${T(c[0],c[1])}</span><span class="t"><i style="width:${c[2]/48*100}%"></i></span><b>${c[2]}</b></div>`).join('');
+const C=[
+["Poland","Польша","Visegrád","Вишеград",["k1","k3"],"Congress: Kraków 1998","Конгресс: Краков 1998"],
+["Hungary","Венгрия","Visegrád","Вишеград",["k1","k3"],"Initiated the Congress, Budapest 1994 & 2016","Инициатор Конгресса, Будапешт 1994 и 2016"],
+["Czech Republic","Чехия","Visegrád","Вишеград",["k1","k3"],"Kutná Hora 1996, Brno 2018","Кутна-Гора 1996, Брно 2018"],
+["Slovakia","Словакия","Visegrád","Вишеград",["k1","k3"],"Bratislava 2006; three intakes by 1995","Братислава 2006; три набора к 1995 г."],
+["Lithuania","Литва","Baltic states","Страны Балтии",["k2"],"Managers' and entrepreneurs' internships in the 1990s","Стажировки менеджеров и предпринимателей в 1990-х"],
+["Latvia","Латвия","Baltic states","Страны Балтии",["k2","k3"],"Congress: Riga 2002","Конгресс: Рига 2002"],
+["Estonia","Эстония","Baltic states","Страны Балтии",["k2","k3"],"Congress: Tallinn 2015","Конгресс: Таллин 2015"],
+["Russia","Россия","Former USSR","Бывший СССР",["k2"],"Named among participant countries","Названа среди стран-участниц"],
+["Ukraine","Украина","Former USSR","Бывший СССР",["k2"],"Eurasia phase from 1994","Евразийский этап с 1994 г."],
+["Kazakhstan","Казахстан","Central Asia","Центральная Азия",["k2"],"Eurasia phase from 1994","Евразийский этап с 1994 г."],
+["Uzbekistan","Узбекистан","Central Asia","Центральная Азия",["k2"],"Eurasia phase from 1994","Евразийский этап с 1994 г."],
+["Romania","Румыния","South-East Europe","Юго-Восточная Европа",["k2","k3"],"Congress: Poiana Brașov 2000","Конгресс: Пояна-Брашов 2000"],
+["Bulgaria","Болгария","South-East Europe","Юго-Восточная Европа",["k2"],"Transition-economy intakes","Наборы из стран с переходной экономикой"],
+["Serbia","Сербия","South-East Europe","Юго-Восточная Европа",["k3"],"Congress: Belgrade 2009","Конгресс: Белград 2009"],
+["North Macedonia","Северная Македония","South-East Europe","Юго-Восточная Европа",["k3"],"Congress: Ohrid 2011","Конгресс: Охрид 2011"],
+["Croatia","Хорватия","South-East Europe","Юго-Восточная Европа",["k3"],"Congress: Zadar 2014","Конгресс: Задар 2014"]];
+const L={k1:"A",k2:"B",k3:"C"};
+document.getElementById('cgrid').innerHTML=C.map(c=>`<div class="cc"><h3>${T(c[0],c[1])}</h3><p>${T(c[2],c[3])} · ${T(c[5],c[6])}</p>${c[4].map(k=>`<span class="tag ${k}">${L[k]}</span>`).join(' ')}</div>`).join('');
+
+const I=[
+["lead","Swinburne University of Technology","Lead institution · Hawthorn, Melbourne","Ведущий вуз · Хоторн, Мельбурн","Delivered the academic program and awarded the Graduate Certificate of Business Administration. It was Swinburne Institute of Technology when the program began and became a university on 1 July 1992. Its alumni office still supports the APTEA network.","Реализовывал учебную программу и выдавал Graduate Certificate of Business Administration. В начале программы назывался Swinburne Institute of Technology, статус университета получил 1 июля 1992 года. Офис выпускников и сегодня поддерживает сеть APTEA."],
+["","Hawthorn Institute of Education","Consortium member","Член консорциума","Partner in the consortium from 1991; APTEA graduation ceremonies were held there.","Партнёр консорциума с 1991 года; здесь проходили церемонии выпуска APTEA."],
+["","Overseas Projects Corporation of Victoria","Consortium member","Член консорциума","The Victorian government's international projects company, a partner in managing and operating the program.","Компания правительства штата Виктория по международным проектам, партнёр в управлении и проведении программы."],
+["","AIDAB — Australian International Development Assistance Bureau","Funder · later AusAID","Финансирование · позднее AusAID","The Australian Government aid agency that funded APTEE from 1990 and contracted the consortium.","Агентство помощи правительства Австралии, финансировавшее APTEE с 1990 года и заключившее контракт с консорциумом."],
+["","Australian host companies","Industry placements","Стажировки","Local businesses and public agencies took Fellows on supervised placements, and the program encouraged business links between Fellows' organisations and Australian firms.","Местные компании и государственные ведомства принимали стипендиатов на стажировки; программа поощряла деловые связи между их организациями и австралийскими фирмами."]];
+document.getElementById('inst').innerHTML=I.map(i=>`<div class="ic ${i[0]}"><h3>${i[1]}</h3><div class="role">${T(i[2],i[3])}</div><p>${T(i[4],i[5])}</p></div>`).join('');
+
+const F=[["Selection","Отбор","Nominated at home for their potential to drive reform","Кандидаты, способные вести реформы у себя дома"],["Arrival","Приезд","Settling into Melbourne, often with a young family left behind","Обустройство в Мельбурне, часто вдали от семьи"],["Coursework","Учёба","Four graduate units at Hawthorn, guest speakers from business","Четыре модуля в Хоторне, гости из бизнеса"],["Placement","Стажировка","Working inside an Australian company or agency","Работа в австралийской компании или ведомстве"],["Graduation","Выпуск","Graduate Certificate, ceremonies at Hawthorn","Сертификат, церемония в Хоторне"],["Home","Дома","Applying it at work; the alumni chapter","Применение на работе; клуб выпускников"]];
+document.getElementById('flow').innerHTML=F.map(f=>`<div><strong>${T(f[0],f[1])}</strong>${T(f[2],f[3])}</div>`).join('');
+const U=[["Accounting & finance","Учёт и финансы","Managerial accounting and financial planning","Управленческий учёт и финансовое планирование"],["Economics","Экономика","Micro- and macroeconomics of a market economy","Микро- и макроэкономика рыночной экономики"],["Marketing","Маркетинг","Marketing management and customer focus","Управление маркетингом и ориентация на клиента"],["People & strategy","Люди и стратегия","Organisational behaviour and strategic leadership","Организационное поведение и стратегическое лидерство"]];
+document.getElementById('units').innerHTML=U.map(u=>`<div class="unit"><h3>${T(u[0],u[1])}</h3><p>${T(u[2],u[3])}</p></div>`).join('');
+
+const P=[
+["GW","Garry Watts","† Nov 2022","† ноябрь 2022","Principal Lecturer in Business Administration and Director of Academic Studies for APTEA, 1991–1996. A Swinburne Applied Social Psychology graduate, he shaped the curriculum, ran a research program tracking the Fellows' progress, and stayed at the heart of the alumni chapter and its Congresses for decades.","Главный преподаватель делового администрирования и директор по учебной работе APTEA в 1991–1996 годах. Выпускник Swinburne по прикладной социальной психологии, он выстроил учебный план, вёл исследование карьер стипендиатов и десятилетиями оставался душой клуба выпускников и Конгрессов."],
+["MF","Prof. Murray C. Frazer","Professor of Management","Профессор менеджмента","Swinburne professor who backed the program as a step in the university's internationalisation, and author of the 1999 chapter on APTEA.","Профессор Swinburne, поддержавший программу как шаг к интернационализации университета; автор главы об APTEA (1999)."],
+["KE","Kevin Egan","1947–2019","1947–2019","Melbourne educator, remembered by APTEA alumni as one of the program's mentors and tutors, who helped Fellows through coursework, placements and Australian working life.","Мельбурнский педагог; выпускники APTEA вспоминают его как одного из наставников и тьюторов, помогавших с учёбой, стажировками и австралийской рабочей культурой."],
+["AO","András Orosz","Hungarian APTEA Fellow","Стипендиат APTEA из Венгрии","Named in alumni accounts as the initiator and organiser of the first APTEA Congress in Budapest, 1994.","По воспоминаниям выпускников — инициатор и организатор первого Конгресса APTEA в Будапеште в 1994 году."],
+["ÁP","Dr Áron Perényi","Swinburne researcher","Исследователь Swinburne","Author of the 2015 study that used the APTEA alumni database to trace business ties between Australia and the Visegrád countries.","Автор исследования 2015 года о деловых связях Австралии и стран Вишеградской группы на основе базы выпускников APTEA."],
+["BP","Bumerang Polska founders","Polish alumni","Польские выпускники","Anna Jaros, Beata Kenig, Jacek Kenig, Ewa Kwapińska, Elżbieta Lenkiewicz and Barbara Postek set up the non-profit that organised a Congress in Poland.","Анна Ярос, Беата Кениг, Яцек Кениг, Эва Квапиньска, Эльжбета Ленкевич и Барбара Постек создали некоммерческую организацию, проводившую Конгресс в Польше."]];
+document.getElementById('ppl').innerHTML=P.map(p=>`<div class="pc"><div class="mono" aria-hidden="true">${p[0]}</div><div><h3>${p[1]}</h3><div class="yrs">${T(p[2],p[3])}</div><p>${T(p[4],p[5])}</p></div></div>`).join('');
+
+const G=[[1994,"Budapest","Будапешт","Hungary","Венгрия","First Congress","Первый Конгресс",1],[1996,"Kutná Hora","Кутна-Гора","Czechia","Чехия","Second Congress","Второй Конгресс"],[1998,"Kraków","Краков","Poland","Польша"],[2000,"Poiana Brașov","Пояна-Брашов","Romania","Румыния"],[2002,"Riga","Рига","Latvia","Латвия"],[2006,"Bratislava","Братислава","Slovakia","Словакия"],[2008,"Melbourne","Мельбурн","Australia","Австралия","Back where it began","Там, где всё началось",1],[2009,"Belgrade","Белград","Serbia","Сербия"],[2011,"Ohrid","Охрид","North Macedonia","Северная Македония"],[2014,"Zadar","Задар","Croatia","Хорватия"],[2015,"Tallinn","Таллин","Estonia","Эстония"],[2016,"Budapest","Будапешт","Hungary","Венгрия","25 years · 22–24 Sept","25 лет · 22–24 сентября",1],[2018,"Brno","Брно","Czechia","Чехия"]];
+document.getElementById('cong').innerHTML=G.map(g=>`<div class="cg ${g[7]?'hi':''}"><b>${g[0]}</b><span>${T(g[1],g[2])}</span><small>${T(g[3],g[4])}${g[5]?' · '+T(g[5],g[6]):''}</small></div>`).join('');
+
+const A=[["Brno 2018","Брно 2018","#1e6fb5","Congress delegates","Делегаты Конгресса","Swinburne APTEA page","Страница APTEA на сайте Swinburne","https://swinburne.edu.au/alumni/networking-events/aptea"],["Congress archive","Архив Конгрессов","#163329","Congress years and graduation photos","Годы Конгрессов и фото выпуска","Bumerang Polska","Bumerang Polska","https://bumerang-polska.eu/aptea"],["Garry Watts","Гарри Уоттс","#c4472f","Video: memories of APTEA","Видео: воспоминания об APTEA","YouTube · Swinburne","YouTube · Swinburne","https://www.youtube.com/watch?v=LvWPGcS72OI"],["Alumni story","История выпускника","#2f6b56","Garry Watts on 25 years of APTEA","Гарри Уоттс о 25 годах APTEA","Swinburne alumni stories","Истории выпускников Swinburne","https://www.swinburne.edu.au/alumni/stories/psychology/garry-watts/"],["LinkedIn","LinkedIn","#0d4f86","Photos shared by members","Фото, которыми делятся участники","APTEA alumni group","Группа выпускников APTEA","https://www.linkedin.com/groups/1689347/"]];
+const al=document.getElementById('albums');
+al.innerHTML=A.map(a=>`<a class="al" href="${a[7]}" target="_blank" rel="noopener"><div class="cv" style="background:linear-gradient(160deg,${a[2]},#0b1a15)">${T(a[0],a[1])}</div><div class="tx"><b>${T(a[3],a[4])}</b>${T(a[5],a[6])}</div></a>`).join('');
+const step=d=>al.scrollBy({left:d*(al.firstElementChild.offsetWidth+12),behavior:'smooth'});
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+al.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
+
+const Q=[
+["Garry Watts first crossed Eastern Europe on the Trans-Siberian railway in 1969 and never forgot the stagnant economies he saw. When the Berlin Wall fell, he says, he was highly motivated to be part of the change.","Гарри Уоттс впервые пересёк Восточную Европу по Транссибу в 1969 году и запомнил увиденную там застойную экономику. Когда пала Берлинская стена, по его словам, ему очень хотелось стать частью перемен.","Swinburne alumni stories","Истории выпускников Swinburne"],
+["Fellows and staff were close in age, so the bond went beyond teacher and student: dinners in staff homes, Beatles sing-alongs, football, the beach, the races and business excursions.","Стипендиаты и преподаватели были почти ровесниками, поэтому отношения выходили за рамки «учитель — студент»: ужины дома у преподавателей, Beatles хором, футбол, пляж, скачки и деловые поездки.","Garry Watts, Swinburne","Гарри Уоттс, Swinburne"],
+["In 1995 all 83 Fellows completed the program. They reported high satisfaction with the breadth and depth of what they learned, and went home with new skills, new attitudes and warm views of Australia.","В 1995 году все 83 стипендиата завершили программу. Они высоко оценили широту и глубину знаний и вернулись домой с новыми навыками, новым мышлением и тёплым отношением к Австралии.","Swinburne Annual Report 1995","Годовой отчёт Swinburne, 1995"],
+["Slovak newspaper SME reported in the mid-1990s that the Australian Government was organising its third study-and-work stay under APTEA for Slovak middle managers from commerce and industry.","Словацкая газета SME в середине 1990-х писала, что правительство Австралии уже в третий раз организует по программе APTEA учебно-рабочую поездку для словацких менеджеров среднего звена из торговли и промышленности.","SME.sk","SME.sk"],
+["Polish alumni needed a legal vehicle to host their Congress, so they founded Bumerang Polska — and kept it running to bring Australia closer to their countrymen through presentations and charity events.","Польским выпускникам нужна была организация, чтобы провести Конгресс, и они создали Bumerang Polska — а затем продолжили её работу, чтобы через презентации и благотворительность приближать Австралию к соотечественникам.","Bumerang Polska","Bumerang Polska"],
+["The Lithuanian national encyclopedia records that in the 1990s Australia ran several years of theoretical and practical internships for Lithuanian managers and entrepreneurs under the program.","Литовская национальная энциклопедия отмечает, что в 1990-х Австралия несколько лет проводила по этой программе теоретические и практические стажировки для литовских менеджеров и предпринимателей.","Visuotinė lietuvių enciklopedija","Литовская энциклопедия"]];
+document.getElementById('qs').innerHTML=Q.map(q=>`<div class="q"><p>${T(q[0],q[1])}</p><small>${T(q[2],q[3])}</small></div>`).join('');
+
+const K=[["APTEA Alumni Network — LinkedIn","Группа APTEA в LinkedIn","The main online meeting place for Fellows","Главное место общения выпускников онлайн","https://www.linkedin.com/groups/1689347/"],["Swinburne APTEA Alumni Network","Сеть выпускников APTEA в Swinburne","Official network page","Официальная страница сети","https://advancement.swinburne.edu.au/global-alumni-networks/aptea-alumni-network"],["Update your alumni details","Обновить свои данные","Receive Congress and Swinburne invitations","Получать приглашения на Конгрессы","https://www.swinburne.edu.au/alumni/update/"],["Swinburne Alumni — LinkedIn","Выпускники Swinburne в LinkedIn","University-wide alumni group","Общая группа выпускников университета","https://www.linkedin.com/groups/134381/"],["Swinburne Europe Alumni Network","Европейская сеть выпускников Swinburne","For alumni living or working in Europe","Для выпускников, живущих в Европе","https://swinburne.edu.au/alumni/networking-events/europe"],["Bumerang Polska","Bumerang Polska","Polish alumni non-profit and Congress history","НКО польских выпускников, история Конгрессов","https://bumerang-polska.eu/aptea"],["Swinburne alumni office","Офис выпускников Swinburne","Email: alumni@swinburne.edu.au","Email: alumni@swinburne.edu.au","https://www.swinburne.edu.au/alumni/events/"]];
+document.getElementById('links').innerHTML=K.map(k=>`<a class="lk" href="${k[4]}" target="_blank" rel="noopener"><b>${T(k[0],k[1])}</b><span>${T(k[2],k[3])}</span></a>`).join('');
+
+const S=[["M. C. Frazer, “APTEA: The Australian Program of Training for EurAsia”, in Management Education in Countries in Transition, Palgrave Macmillan, 1999","https://link.springer.com/chapter/10.1007/978-1-349-14252-1_11"],["Á. Perényi, “How can effective governance build business opportunities between Australia and the Visegrád countries?”, Corporate Ownership and Control, 2015","https://www.researchgate.net/publication/282987645_How_can_effective_governance_build_business_opportunities_between_Australia_and_the_Visegrad_countries"],["Swinburne University of Technology, Annual Report 1992","https://commons.swinburne.edu.au/file/0148bdc2-6755-4a8c-9ce6-c5271b74f3e7/1/swin0148bdc2.pdf"],["Swinburne University of Technology, Annual Report 1995","https://commons.swinburne.edu.au/file/1e45d7ee-b3af-485b-aeb6-0606a7baef3c/1/swin1e45d7ee.pdf"],["Swinburne — APTEA Alumni Network","https://advancement.swinburne.edu.au/global-alumni-networks/aptea-alumni-network"],["Swinburne — Garry Watts alumni story","https://www.swinburne.edu.au/alumni/stories/psychology/garry-watts/"],["Swinburne — APTEA Alumni Congress Budapest 2016","https://www.swinburne.edu.au/events/departments/alumni/2016/08/aptea-alumni-congress-budapest.php"],["Bumerang Polska — APTEA","https://bumerang-polska.eu/aptea"],["YouTube — APTEA Alumni video with Garry Watts","https://www.youtube.com/watch?v=LvWPGcS72OI"],["Visuotinė lietuvių enciklopedija — Australia–Lithuania relations","https://www.vle.lt/straipsnis/australijos-santykiai-su-lietuva/"],["SME.sk — Study and work stays in Australia","https://www.sme.sk/c/2128494/studijno-pracovne-pobyty-v-australii.html"],["The Age tributes — Garry Watts","https://tributes.theage.com.au/au/obituaries/theage-au/name/garry-watts-obituary?id=57783576"],["The Age tributes — Kevin Egan","https://tributes.theage.com.au/au/obituaries/theage-au/name/kevin-egan-obituary?id=43384953"]];
+document.getElementById('src').innerHTML=S.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('');
+
+/* language */
+const root=document.documentElement,bE=document.getElementById('bEN'),bR=document.getElementById('bRU');
+const setL=l=>{root.dataset.l=l;root.lang=l;bE.setAttribute('aria-pressed',l==='en');bR.setAttribute('aria-pressed',l==='ru');document.title=l==='ru'?'Программа APTEA':'APTEA Program';try{localStorage.setItem('aptea-l',l)}catch(e){}};
+let saved='en';try{saved=localStorage.getItem('aptea-l')||'en'}catch(e){}
+setL(saved==='ru'?'ru':'en');
+bE.onclick=()=>setL('en');bR.onclick=()=>setL('ru');
+
+/* mobile menu + active section */
+const side=document.getElementById('side'),menu=document.getElementById('menu');
+menu.onclick=()=>{const o=side.classList.toggle('open');menu.setAttribute('aria-expanded',o)};
+const links=[...document.querySelectorAll('#nav a')];
+links.forEach(a=>a.addEventListener('click',()=>{side.classList.remove('open');menu.setAttribute('aria-expanded',false)}));
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-35% 0px -60% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>spy.observe(s));
+}
+</script>
+</body>
+</html>
