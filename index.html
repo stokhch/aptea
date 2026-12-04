@@ -22,6 +22,9 @@ a{color:var(--sky)}p{max-width:68ch}.mut{color:var(--mut)}.small{font-size:13.5p
 html[data-l=ru] .e{display:none!important}html[data-l=en] .r{display:none!important}
 html{scroll-padding-top:20px;scroll-behavior:smooth}
 .band{padding:clamp(28px,4vw,60px) clamp(18px,4vw,56px);border-top:1px solid var(--line)}
+main section.band{display:none;min-height:60vh}main section.band.on{display:block}
+body:not([data-s=about]) .home{display:none!important}
+body:not([data-s=about]) main section.band.on{border-top:0}
 .wrap{max-width:1080px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -84,7 +87,7 @@ html{scroll-padding-top:20px;scroll-behavior:smooth}
 .stats b{display:block;font:650 clamp(28px,3.2vw,38px)/1 "Source Serif 4",Georgia,serif;color:var(--sky)}
 .stats span{font-size:13.5px;color:var(--mut)}
 </style>
-<header class="hero" id="top">
+<header class="hero home" id="top">
   <span class="cap e">Melbourne, Victoria</span><span class="cap r">Мельбурн, штат Виктория</span>
   <div class="in">
     <h1>APTEA Program</h1>
@@ -92,7 +95,7 @@ html{scroll-padding-top:20px;scroll-behavior:smooth}
     <p class="sub r">Австралийская программа подготовки для Евразии — год в Мельбурне, который сформировал поколение менеджеров Центрально-Восточной Европы и Евразии.</p>
   </div>
 </header>
-<div class="stats">
+<div class="stats home">
   <div><b>1990</b><span class="e">established by the Australian Government</span><span class="r">учреждена правительством Австралии</span></div>
   <div><b>424</b><span class="e">Fellows in 22 intake groups, 1991–1997</span><span class="r">стипендиата в 22 группах, 1991–1997</span></div>
   <div><b>≈23</b><span class="e">countries in a single year (1995)</span><span class="r">страны за один только 1995 год</span></div>
@@ -384,8 +387,23 @@ const side=document.getElementById('side'),menu=document.getElementById('menu');
 menu.onclick=()=>{const o=side.classList.toggle('open');menu.setAttribute('aria-expanded',o)};
 const links=[...document.querySelectorAll('#nav a')];
 links.forEach(a=>a.addEventListener('click',()=>{side.classList.remove('open');menu.setAttribute('aria-expanded',false)}));
-const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-35% 0px -60% 0px'});
-document.querySelectorAll('main section[id]').forEach(s=>spy.observe(s));
+/* sections: only the selected one is shown */
+const secs=[...document.querySelectorAll('main section.band[id]')];
+const ids=secs.map(x=>x.id);
+const show=(id,push)=>{
+  if(!ids.includes(id))id=ids[0];
+  secs.forEach(x=>x.classList.toggle('on',x.id===id));
+  links.forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  document.body.dataset.s=id;
+  if(push)window.scrollTo({top:0,behavior:'instant'});
+};
+links.forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();const id=a.getAttribute('href').slice(1);
+  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+  show(id,true);
+}));
+window.addEventListener('popstate',()=>show(location.hash.slice(1),true));
+show(location.hash.slice(1),false);
 }
 </script>
 </body>

@@ -17,4 +17,8 @@ Open `index.html` in a browser, or enable GitHub Pages for the `main` branch (ro
 
 About the program · Countries of the Fellows · Australian institutions · Study program · Key people · Alumni & Congresses · Photographs · Stories & recollections · Groups & contacts · Research & sources
 
+Each section opens on its own: click an item in the left menu and only that section's text is shown (the URL hash, e.g. `#people`, is kept, so links to sections work). The hero and key figures appear only on “About the program”.
+
+Каждый раздел открывается отдельно: при клике на пункт слева показывается только текст этого раздела (адрес вида `#people` сохраняется, так что ссылки на разделы работают). Шапка и ключевые цифры показываются только в «О программе».
+
 Language is switched with the EN / RU buttons in the left column; the choice is remembered in the browser.
