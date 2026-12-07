@@ -303,11 +303,10 @@ body:not([data-s=about]) main section.band.on{border-top:0}
     <input id="cfEmail" name="email" type="email" autocomplete="email" maxlength="160" required>
     <label for="cfMsg"><span class="e">Message text</span><span class="r">Текст сообщения</span></label>
     <textarea id="cfMsg" name="message" rows="6" maxlength="4000" required></textarea>
-    <input type="hidden" name="_subject" value="APTEA site message">
-    <input type="hidden" name="_replyto" value="">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_captcha" value="false">
-    <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+    <input type="hidden" name="access_key" value="a8e46b58-4fd3-4124-a7af-d009c3a22ff3">
+    <input type="hidden" name="subject" value="APTEA site message">
+    <input type="hidden" name="from_name" value="APTEA site">
+    <div class="hp" aria-hidden="true"><label>Leave empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <div class="cfrow">
       <button type="submit" id="cfBtn"><span class="e">Send message</span><span class="r">Отправить</span></button>
       <p id="cfStatus" role="status" aria-live="polite"></p>
@@ -405,9 +404,9 @@ document.getElementById('links').innerHTML=K.map(k=>`<a class="lk" href="${k[4]}
 const S=[["M. C. Frazer, “APTEA: The Australian Program of Training for EurAsia”, in Management Education in Countries in Transition, Palgrave Macmillan, 1999","https://link.springer.com/chapter/10.1007/978-1-349-14252-1_11"],["Á. Perényi, “How can effective governance build business opportunities between Australia and the Visegrád countries?”, Corporate Ownership and Control, 2015","https://www.researchgate.net/publication/282987645_How_can_effective_governance_build_business_opportunities_between_Australia_and_the_Visegrad_countries"],["Swinburne University of Technology, Annual Report 1992","https://commons.swinburne.edu.au/file/0148bdc2-6755-4a8c-9ce6-c5271b74f3e7/1/swin0148bdc2.pdf"],["Swinburne University of Technology, Annual Report 1995","https://commons.swinburne.edu.au/file/1e45d7ee-b3af-485b-aeb6-0606a7baef3c/1/swin1e45d7ee.pdf"],["Swinburne — APTEA Alumni Network","https://advancement.swinburne.edu.au/global-alumni-networks/aptea-alumni-network"],["Swinburne — Garry Watts alumni story","https://www.swinburne.edu.au/alumni/stories/psychology/garry-watts/"],["Swinburne — APTEA Alumni Congress Budapest 2016","https://www.swinburne.edu.au/events/departments/alumni/2016/08/aptea-alumni-congress-budapest.php"],["Bumerang Polska — APTEA","https://bumerang-polska.eu/aptea"],["YouTube — APTEA Alumni video with Garry Watts","https://www.youtube.com/watch?v=LvWPGcS72OI"],["Visuotinė lietuvių enciklopedija — Australia–Lithuania relations","https://www.vle.lt/straipsnis/australijos-santykiai-su-lietuva/"],["SME.sk — Study and work stays in Australia","https://www.sme.sk/c/2128494/studijno-pracovne-pobyty-v-australii.html"],["The Age tributes — Garry Watts","https://tributes.theage.com.au/au/obituaries/theage-au/name/garry-watts-obituary?id=57783576"],["The Age tributes — Kevin Egan","https://tributes.theage.com.au/au/obituaries/theage-au/name/kevin-egan-obituary?id=43384953"]];
 document.getElementById('src').innerHTML=S.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('');
 
-/* contact form: delivered by email through FormSubmit (no server needed).
-   Set FORM_TO to the address that should receive messages. The first message
-   triggers a one-time confirmation email to that address from FormSubmit. */
+/* contact form: delivered by email through Web3Forms (no server needed).
+   The access key in the form is public by design and is tied to the recipient address
+   it was issued for; FORM_TO is used only for the "send from your mail app" fallback. */
 const FORM_TO='aptea.australia@gmail.com';
 const cf=document.getElementById('cf'),cfBtn=document.getElementById('cfBtn'),cfSt=document.getElementById('cfStatus');
 const msg={
@@ -432,18 +431,19 @@ cf.addEventListener('submit',async e=>{
   for(const n of ['name','email','message']){const el=f[n];const miss=!el.value.trim();el.setAttribute('aria-invalid',miss);if(miss&&!bad)bad=el}
   if(bad){say('req','err');bad.focus();return}
   if(!f.email.checkValidity()){f.email.setAttribute('aria-invalid',true);say('mail','err');f.email.focus();return}
-  if(f._honey.value)return;
-  if(!FORM_TO){say('off','err');return}
-  f._subject.value='APTEA site message from '+f.name.value.trim();
-  f._replyto.value=f.email.value.trim();
+  if(f.botcheck.checked)return;
+  f.subject.value='APTEA site message from '+f.name.value.trim();
   cfBtn.disabled=true;cfSt.className='';cfSt.textContent='…';
-  /* "no-cors" form post: needs no CORS permission from FormSubmit. The reply is opaque,
-     but the promise still rejects when the request cannot reach the server at all. */
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
+  let code='network';
   try{
-    await fetch('https://formsubmit.co/'+FORM_TO,{method:'POST',mode:'no-cors',signal:ctl.signal,body:new URLSearchParams(new FormData(cf))});
-    clearTimeout(t);cf.reset();say('ok','ok');cfBtn.disabled=false;
-  }catch(err){clearTimeout(t);console.warn('Contact form failed',err);cfFail(err&&err.name==='AbortError'?'timeout':'network')}
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({access_key:f.access_key.value,subject:f.subject.value,from_name:f.from_name.value,name:f.name.value.trim(),email:f.email.value.trim(),message:f.message.value.trim()})});
+    clearTimeout(t);code='HTTP '+r.status;
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.success!==true){if(j.message)code+=': '+String(j.message).slice(0,160);throw 0}
+    cf.reset();say('ok','ok');cfBtn.disabled=false;
+  }catch(err){clearTimeout(t);console.warn('Contact form failed',code,err);cfFail(err&&err.name==='AbortError'?'timeout':code)}
 });
 cf.addEventListener('input',e=>e.target.removeAttribute&&e.target.removeAttribute('aria-invalid'));
 
