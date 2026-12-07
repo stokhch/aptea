@@ -277,12 +277,38 @@ body:not([data-s=about]) main section.band.on{border-top:0}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:16px}
 .lk{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
 .lk:hover{border-color:var(--sky)}.lk b{color:var(--sky);display:block}.lk span{font-size:14px;color:var(--mut)}
+.cf{display:grid;gap:6px;max-width:560px;margin-top:14px}
+.cf label{font-weight:700;font-size:14px;margin-top:8px}
+.cf input,.cf textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:8px;padding:10px 12px;min-height:44px}
+.cf textarea{resize:vertical}
+.cf [aria-invalid=true]{border-color:var(--acc);border-width:2px}
+.cf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cfrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px}
+.cf button{min-height:44px;padding:0 22px;border:0;border-radius:8px;background:var(--sky);color:light-dark(#fff,#0e1513);font:700 15px Manrope,sans-serif;cursor:pointer}
+.cf button:disabled{opacity:.6;cursor:wait}
+#cfStatus{margin:0;font-size:14.5px;font-weight:600}#cfStatus.ok{color:light-dark(#22553f,#9fd4ba)}#cfStatus.err{color:var(--acc)}
 </style>
 <section class="band" id="connect"><div class="wrap">
   <h2><span class="e">Groups, networks &amp; contacts</span><span class="r">Группы, сообщества и контакты</span></h2>
   <p class="e">The alumni community meets mainly through LinkedIn, Swinburne's alumni office and the Congress itself. We found no public forum or open chat for APTEA; closed newsletters and private groups are run by alumni.</p>
   <p class="r">Сообщество выпускников общается в основном через LinkedIn, офис выпускников Swinburne и сами Конгрессы. Открытого форума или публичного чата APTEA мы не нашли: рассылки и закрытые группы ведут сами выпускники.</p>
   <div class="links" id="links"></div>
+  <h3 style="margin-top:32px"><span class="e">Send us a message</span><span class="r">Написать нам</span></h3>
+  <p class="e mut">Questions, corrections, photographs or a Congress missing from our list — write to us and your message will reach the site's editors by email.</p>
+  <p class="r mut">Вопросы, уточнения, фотографии или Конгресс, которого нет в нашем списке, — напишите нам, и сообщение придёт редакторам сайта по электронной почте.</p>
+  <form class="cf" id="cf" novalidate>
+    <label for="cfName"><span class="e">Your name</span><span class="r">Ваше имя</span></label>
+    <input id="cfName" name="name" type="text" autocomplete="name" maxlength="120" required>
+    <label for="cfEmail"><span class="e">Your email (so we can reply)</span><span class="r">Ваш email (чтобы мы могли ответить)</span></label>
+    <input id="cfEmail" name="email" type="email" autocomplete="email" maxlength="160" required>
+    <label for="cfMsg"><span class="e">Message</span><span class="r">Сообщение</span></label>
+    <textarea id="cfMsg" name="message" rows="6" maxlength="4000" required></textarea>
+    <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+    <div class="cfrow">
+      <button type="submit" id="cfBtn"><span class="e">Send message</span><span class="r">Отправить</span></button>
+      <p id="cfStatus" role="status" aria-live="polite"></p>
+    </div>
+  </form>
 </div></section>
 
 <style>
@@ -374,6 +400,38 @@ document.getElementById('links').innerHTML=K.map(k=>`<a class="lk" href="${k[4]}
 
 const S=[["M. C. Frazer, “APTEA: The Australian Program of Training for EurAsia”, in Management Education in Countries in Transition, Palgrave Macmillan, 1999","https://link.springer.com/chapter/10.1007/978-1-349-14252-1_11"],["Á. Perényi, “How can effective governance build business opportunities between Australia and the Visegrád countries?”, Corporate Ownership and Control, 2015","https://www.researchgate.net/publication/282987645_How_can_effective_governance_build_business_opportunities_between_Australia_and_the_Visegrad_countries"],["Swinburne University of Technology, Annual Report 1992","https://commons.swinburne.edu.au/file/0148bdc2-6755-4a8c-9ce6-c5271b74f3e7/1/swin0148bdc2.pdf"],["Swinburne University of Technology, Annual Report 1995","https://commons.swinburne.edu.au/file/1e45d7ee-b3af-485b-aeb6-0606a7baef3c/1/swin1e45d7ee.pdf"],["Swinburne — APTEA Alumni Network","https://advancement.swinburne.edu.au/global-alumni-networks/aptea-alumni-network"],["Swinburne — Garry Watts alumni story","https://www.swinburne.edu.au/alumni/stories/psychology/garry-watts/"],["Swinburne — APTEA Alumni Congress Budapest 2016","https://www.swinburne.edu.au/events/departments/alumni/2016/08/aptea-alumni-congress-budapest.php"],["Bumerang Polska — APTEA","https://bumerang-polska.eu/aptea"],["YouTube — APTEA Alumni video with Garry Watts","https://www.youtube.com/watch?v=LvWPGcS72OI"],["Visuotinė lietuvių enciklopedija — Australia–Lithuania relations","https://www.vle.lt/straipsnis/australijos-santykiai-su-lietuva/"],["SME.sk — Study and work stays in Australia","https://www.sme.sk/c/2128494/studijno-pracovne-pobyty-v-australii.html"],["The Age tributes — Garry Watts","https://tributes.theage.com.au/au/obituaries/theage-au/name/garry-watts-obituary?id=57783576"],["The Age tributes — Kevin Egan","https://tributes.theage.com.au/au/obituaries/theage-au/name/kevin-egan-obituary?id=43384953"]];
 document.getElementById('src').innerHTML=S.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('');
+
+/* contact form: delivered by email through FormSubmit (no server needed).
+   Set FORM_TO to the address that should receive messages. The first message
+   triggers a one-time confirmation email to that address from FormSubmit. */
+const FORM_TO='';
+const cf=document.getElementById('cf'),cfBtn=document.getElementById('cfBtn'),cfSt=document.getElementById('cfStatus');
+const msg={
+ req:{en:'Please fill in all fields.',ru:'Пожалуйста, заполните все поля.'},
+ mail:{en:'Please enter a valid email address.',ru:'Введите корректный адрес email.'},
+ ok:{en:'Thank you! Your message has been sent.',ru:'Спасибо! Ваше сообщение отправлено.'},
+ err:{en:'Could not send the message. Please try again later.',ru:'Не удалось отправить сообщение. Попробуйте позже.'},
+ off:{en:'The form is not connected yet.',ru:'Форма пока не подключена.'}};
+const say=(k,cls)=>{cfSt.className=cls||'';cfSt.textContent=msg[k][root.dataset.l]};
+cf.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=cf.elements;let bad=null;
+  for(const n of ['name','email','message']){const el=f[n];const miss=!el.value.trim();el.setAttribute('aria-invalid',miss);if(miss&&!bad)bad=el}
+  if(bad){say('req','err');bad.focus();return}
+  if(!f.email.checkValidity()){f.email.setAttribute('aria-invalid',true);say('mail','err');f.email.focus();return}
+  if(f._honey.value)return;
+  if(!FORM_TO){say('off','err');return}
+  cfBtn.disabled=true;
+  try{
+    const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(FORM_TO),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({name:f.name.value.trim(),email:f.email.value.trim(),message:f.message.value.trim(),_subject:'APTEA site message from '+f.name.value.trim(),_replyto:f.email.value.trim(),_template:'table',_captcha:'false'})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.success==='false'||j.success===false)throw 0;
+    cf.reset();say('ok','ok');
+  }catch(_){say('err','err')}
+  cfBtn.disabled=false;
+});
+cf.addEventListener('input',e=>e.target.removeAttribute&&e.target.removeAttribute('aria-invalid'));
 
 /* language */
 const root=document.documentElement,bE=document.getElementById('bEN'),bR=document.getElementById('bRU');
