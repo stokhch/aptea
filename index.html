@@ -297,11 +297,11 @@ body:not([data-s=about]) main section.band.on{border-top:0}
   <p class="e mut">Questions, corrections, photographs or a Congress missing from our list — write to us and your message will reach the site's editors by email.</p>
   <p class="r mut">Вопросы, уточнения, фотографии или Конгресс, которого нет в нашем списке, — напишите нам, и сообщение придёт редакторам сайта по электронной почте.</p>
   <form class="cf" id="cf" novalidate>
-    <label for="cfName"><span class="e">Your name</span><span class="r">Ваше имя</span></label>
+    <label for="cfName"><span class="e">First and last name</span><span class="r">Имя и фамилия</span></label>
     <input id="cfName" name="name" type="text" autocomplete="name" maxlength="120" required>
-    <label for="cfEmail"><span class="e">Your email (so we can reply)</span><span class="r">Ваш email (чтобы мы могли ответить)</span></label>
+    <label for="cfEmail"><span class="e">Your email address (sender)</span><span class="r">Ваш электронный адрес (отправителя)</span></label>
     <input id="cfEmail" name="email" type="email" autocomplete="email" maxlength="160" required>
-    <label for="cfMsg"><span class="e">Message</span><span class="r">Сообщение</span></label>
+    <label for="cfMsg"><span class="e">Message text</span><span class="r">Текст сообщения</span></label>
     <textarea id="cfMsg" name="message" rows="6" maxlength="4000" required></textarea>
     <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
     <div class="cfrow">
@@ -435,7 +435,8 @@ cf.addEventListener('input',e=>e.target.removeAttribute&&e.target.removeAttribut
 
 /* language */
 const root=document.documentElement,bE=document.getElementById('bEN'),bR=document.getElementById('bRU');
-const setL=l=>{root.dataset.l=l;root.lang=l;bE.setAttribute('aria-pressed',l==='en');bR.setAttribute('aria-pressed',l==='ru');document.title=l==='ru'?'Программа APTEA':'APTEA Program';try{localStorage.setItem('aptea-l',l)}catch(e){}};
+const PH={en:['Jane Smith','name@example.com','Write your message here…'],ru:['Иван Иванов','name@example.com','Напишите ваше сообщение…']};
+const setL=l=>{root.dataset.l=l;['cfName','cfEmail','cfMsg'].forEach((id,i)=>document.getElementById(id).placeholder=PH[l][i]);cfSt.textContent='';cfSt.className='';root.lang=l;bE.setAttribute('aria-pressed',l==='en');bR.setAttribute('aria-pressed',l==='ru');document.title=l==='ru'?'Программа APTEA':'APTEA Program';try{localStorage.setItem('aptea-l',l)}catch(e){}};
 let saved='en';try{saved=localStorage.getItem('aptea-l')||'en'}catch(e){}
 setL(saved==='ru'?'ru':'en');
 bE.onclick=()=>setL('en');bR.onclick=()=>setL('ru');
