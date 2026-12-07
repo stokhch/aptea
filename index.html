@@ -303,6 +303,10 @@ body:not([data-s=about]) main section.band.on{border-top:0}
     <input id="cfEmail" name="email" type="email" autocomplete="email" maxlength="160" required>
     <label for="cfMsg"><span class="e">Message text</span><span class="r">Текст сообщения</span></label>
     <textarea id="cfMsg" name="message" rows="6" maxlength="4000" required></textarea>
+    <input type="hidden" name="_subject" value="APTEA site message">
+    <input type="hidden" name="_replyto" value="">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
     <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
     <div class="cfrow">
       <button type="submit" id="cfBtn"><span class="e">Send message</span><span class="r">Отправить</span></button>
@@ -413,6 +417,15 @@ const msg={
  err:{en:'Could not send the message. Please try again later.',ru:'Не удалось отправить сообщение. Попробуйте позже.'},
  off:{en:'The form is not connected yet.',ru:'Форма пока не подключена.'}};
 const say=(k,cls)=>{cfSt.className=cls||'';cfSt.textContent=msg[k][root.dataset.l]};
+const cfFail=(code)=>{
+  const f=cf.elements;
+  say('err','err');cfSt.append(' ['+code+']');
+  /* never lose the message: offer to send it from the visitor's own mail program */
+  const a=document.createElement('a');
+  a.href='mailto:'+FORM_TO+'?subject='+encodeURIComponent('APTEA site message from '+f.name.value.trim())+'&body='+encodeURIComponent(f.message.value.trim()+'\n\n— '+f.name.value.trim()+' <'+f.email.value.trim()+'>');
+  a.textContent=root.dataset.l==='ru'?'Отправить через почтовую программу':'Send from your mail app';
+  cfSt.append(' ',a);cfBtn.disabled=false;
+};
 cf.addEventListener('submit',async e=>{
   e.preventDefault();
   const f=cf.elements;let bad=null;
@@ -421,26 +434,16 @@ cf.addEventListener('submit',async e=>{
   if(!f.email.checkValidity()){f.email.setAttribute('aria-invalid',true);say('mail','err');f.email.focus();return}
   if(f._honey.value)return;
   if(!FORM_TO){say('off','err');return}
-  cfBtn.disabled=true;
-  let j={},code='network';
+  f._subject.value='APTEA site message from '+f.name.value.trim();
+  f._replyto.value=f.email.value.trim();
+  cfBtn.disabled=true;cfSt.className='';cfSt.textContent='…';
+  /* "no-cors" form post: needs no CORS permission from FormSubmit. The reply is opaque,
+     but the promise still rejects when the request cannot reach the server at all. */
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
   try{
-    const r=await fetch('https://formsubmit.co/ajax/'+FORM_TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-      body:JSON.stringify({name:f.name.value.trim(),email:f.email.value.trim(),message:f.message.value.trim(),_subject:'APTEA site message from '+f.name.value.trim(),_replyto:f.email.value.trim(),_template:'table',_captcha:'false'})});
-    code='HTTP '+r.status;
-    j=await r.json().catch(()=>({}));
-    if(!r.ok||j.success==='false'||j.success===false)throw 0;
-    cf.reset();say('ok','ok');
-  }catch(_){
-    console.warn('Contact form failed',code,j);
-    say('err','err');
-    cfSt.append(' ['+code+(j.message?': '+String(j.message).slice(0,160):'')+']');
-    /* never lose the message: offer to send it from the visitor's own mail program */
-    const a=document.createElement('a');
-    a.href='mailto:'+FORM_TO+'?subject='+encodeURIComponent('APTEA site message from '+f.name.value.trim())+'&body='+encodeURIComponent(f.message.value.trim()+'\n\n— '+f.name.value.trim()+' <'+f.email.value.trim()+'>');
-    a.textContent=root.dataset.l==='ru'?'Отправить через почтовую программу':'Send from your mail app';
-    cfSt.append(' ',a);
-  }
-  cfBtn.disabled=false;
+    await fetch('https://formsubmit.co/'+FORM_TO,{method:'POST',mode:'no-cors',signal:ctl.signal,body:new URLSearchParams(new FormData(cf))});
+    clearTimeout(t);cf.reset();say('ok','ok');cfBtn.disabled=false;
+  }catch(err){clearTimeout(t);console.warn('Contact form failed',err);cfFail(err&&err.name==='AbortError'?'timeout':'network')}
 });
 cf.addEventListener('input',e=>e.target.removeAttribute&&e.target.removeAttribute('aria-invalid'));
 
