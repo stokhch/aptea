@@ -422,13 +422,22 @@ cf.addEventListener('submit',async e=>{
   if(f._honey.value)return;
   if(!FORM_TO){say('off','err');return}
   cfBtn.disabled=true;
+  let j={};
   try{
     const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(FORM_TO),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
       body:JSON.stringify({name:f.name.value.trim(),email:f.email.value.trim(),message:f.message.value.trim(),_subject:'APTEA site message from '+f.name.value.trim(),_replyto:f.email.value.trim(),_template:'table',_captcha:'false'})});
-    const j=await r.json().catch(()=>({}));
+    j=await r.json().catch(()=>({}));
     if(!r.ok||j.success==='false'||j.success===false)throw 0;
     cf.reset();say('ok','ok');
-  }catch(_){say('err','err')}
+  }catch(_){
+    console.warn('Contact form failed',j);
+    say('err','err');
+    /* never lose the message: offer to send it from the visitor's own mail program */
+    const a=document.createElement('a');
+    a.href='mailto:'+FORM_TO+'?subject='+encodeURIComponent('APTEA site message from '+f.name.value.trim())+'&body='+encodeURIComponent(f.message.value.trim()+'\n\n— '+f.name.value.trim()+' <'+f.email.value.trim()+'>');
+    a.textContent=root.dataset.l==='ru'?'Отправить через почтовую программу':'Send from your mail app';
+    cfSt.append(' ',a);
+  }
   cfBtn.disabled=false;
 });
 cf.addEventListener('input',e=>e.target.removeAttribute&&e.target.removeAttribute('aria-invalid'));
